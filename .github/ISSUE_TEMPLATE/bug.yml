@@ -1,0 +1,26 @@
+name: 问题反馈
+description: 报告翻译、截图、发音或界面问题
+body:
+  - type: markdown
+    attributes:
+      value: 请使用可公开的短句复现，并隐去个人信息和 API 密钥。
+  - type: input
+    id: version
+    attributes:
+      label: 戒语版本与 Windows 版本
+      placeholder: RingLex 1.0 · Windows 11 x64
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎样复现
+      description: 截图类问题请注明屏幕排列和缩放比例。翻译问题请注明来源。
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 预期与实际结果
+    validations:
+      required: true
