@@ -11,7 +11,7 @@ using System.Windows.Forms;
 namespace Ring {
     internal static class Selection {
         const string Missing = "没有读到选中文字。请重新划词，或用截图翻译。";
-        const string Changed = "焦点已经改变，请重新选中文字。";
+        internal const string Changed = "焦点已经改变，请重新选中文字。";
         const string ClipboardBusy = "剪贴板正忙或包含复杂内容，请使用截图翻译。";
         const int MaxChars = 30000;
         static int probing;
@@ -34,7 +34,14 @@ namespace Ring {
             [FieldOffset(8)] public ushort vk;
             [FieldOffset(12)] public uint flags;
         }
+#if SELECTION_TEST
+        internal static IntPtr TestSource, TestEdit;
+        internal static int Stall, Probes;
+        internal static bool HoldingAlt;
+        static IntPtr GetForegroundWindow(){return TestSource;}
+#else
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+#endif
         [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr w, uint flags);
         [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr w, out uint pid);
         [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint thread, ref GUIINFO info);
@@ -58,8 +65,7 @@ namespace Ring {
         [DllImport("ole32.dll")] static extern IntPtr OleDuplicateData(IntPtr h, ushort format, uint flags);
 
         static IntPtr Focus(IntPtr foreground, int request) {
-            if (request != generation || foreground == IntPtr.Zero || GetForegroundWindow() != foreground)
-                throw new InvalidOperationException(Changed);
+            CheckSource(foreground,request);
             uint pid;
             var info = new GUIINFO { size = Marshal.SizeOf(typeof(GUIINFO)) };
             uint thread = GetWindowThreadProcessId(foreground, out pid);
@@ -74,33 +80,64 @@ namespace Ring {
         }
 
         static bool Pressed() {
+#if SELECTION_TEST
+            return HoldingAlt;
+#else
             foreach (var key in new [] { 0x12, 0x11, 0x10, 0x5B, 0x5C, 1, 2, 0x43, 0x51 })
                 if (GetAsyncKeyState(key) < 0) return true;
             return false;
+#endif
+        }
+
+        internal static void CancelPending() { Interlocked.Increment(ref generation); }
+
+        static void CheckSource(IntPtr foreground, int request) {
+            if (request!=generation || foreground==IntPtr.Zero || GetForegroundWindow()!=foreground)
+                throw new InvalidOperationException(Changed);
         }
 
         public static async Task<string> Read(IntPtr foreground) {
-            int request = Interlocked.Increment(ref generation);
-            IntPtr focus = Focus(foreground,request);
-            for (int i=0; i<120 && Pressed(); ++i) await Task.Delay(20);
-            if (Pressed()) throw new InvalidOperationException("请松开快捷键后重试。");
-            await Task.Delay(30);
-            if (focus != Focus(foreground,request)) throw new InvalidOperationException(Changed);
-            if (Interlocked.CompareExchange(ref probing, 1, 0) != 0)
-                throw new InvalidOperationException("上一次取词仍在等待应用响应，请用截图翻译。");
-            // A UIA provider lives in another process and may block. Never wait
-            // indefinitely on the UI thread or accumulate hung worker threads.
-            var probe = Task.Run(() => {
-                try { return Probe(foreground); }
-                catch (Exception) { return new ProbeResult { Error = Missing }; }
-                finally { Interlocked.Exchange(ref probing,0); }
-            });
-            if (await Task.WhenAny(probe, Task.Delay(1400)) != probe)
-                throw new InvalidOperationException("阅读器响应超时，请重试或使用截图翻译。");
-            var result = await probe;
-            if (focus != Focus(foreground,request)) throw new InvalidOperationException(Changed);
-            if (result.Error != null) throw new InvalidOperationException(result.Error);
-            if (!String.IsNullOrWhiteSpace(result.Value)) return Validate(result.Value);
+            int request=Interlocked.Increment(ref generation);
+            // The mouse hook runs before the reader handles button-up. Let the
+            // same foreground window settle, then bind to its final focus HWND.
+            CheckSource(foreground,request);
+            for(int i=0;i<150 && Pressed();i++){
+                await Task.Delay(20);
+                CheckSource(foreground,request);
+            }
+            if(Pressed()) throw new InvalidOperationException("请松开快捷键后重试。");
+            await Task.Delay(45);
+            IntPtr focus=Focus(foreground,request);
+            var clock=Stopwatch.StartNew();
+            const int budget=1450;
+            ProbeResult result=null;
+            foreach(int pause in new[]{0,65,110,160}){
+                if(pause>0)await Task.Delay(pause);
+                // Only a single UIA worker can run. A newer drag should wait
+                // briefly for the previous probe, without reusing its result.
+                while(true){
+                    if(focus!=Focus(foreground,request)||Pressed())throw new InvalidOperationException(Changed);
+                    if(clock.ElapsedMilliseconds>=budget)throw new InvalidOperationException("阅读器响应超时，请重试或使用截图翻译。");
+                    if(Interlocked.CompareExchange(ref probing,1,0)==0)break;
+                    await Task.Delay(25);
+                }
+                var probe=Task.Run(()=>{
+                    try { return Probe(foreground); }
+                    catch(Exception){return new ProbeResult{Error=Missing};}
+                    finally{Interlocked.Exchange(ref probing,0);}
+                });
+                int remaining=Math.Max(1,budget-(int)clock.ElapsedMilliseconds);
+                if(await Task.WhenAny(probe,Task.Delay(remaining))!=probe)
+                    throw new InvalidOperationException("阅读器响应超时，请重试或使用截图翻译。");
+                result=await probe;
+                if(focus!=Focus(foreground,request)||Pressed())throw new InvalidOperationException(Changed);
+                if(result.Error!=null && result.Error!=Missing)throw new InvalidOperationException(result.Error);
+                if(!String.IsNullOrWhiteSpace(result.Value))return Validate(result.Value);
+                if(clock.ElapsedMilliseconds>450)break;
+            }
+            // Clipboard fallback requires a positively verified, non-password
+            // UIA element. Never synthesize copy on a transient UIA failure.
+            if(result==null || result.Error!=null)throw new InvalidOperationException(Missing);
             uint pid;
             GetWindowThreadProcessId(foreground, out pid);
             string app;
@@ -119,24 +156,40 @@ namespace Ring {
         sealed class ProbeResult { public string Value, Error; }
         static ProbeResult Probe(IntPtr foreground) {
             if (GetForegroundWindow()!=foreground) return new ProbeResult { Error=Changed };
+#if SELECTION_TEST
+            Interlocked.Increment(ref Probes);
+            int stall=Interlocked.Exchange(ref Stall,0);
+            if(stall>0)Thread.Sleep(stall);
+            var e=AutomationElement.FromHandle(TestEdit);
+#else
             var e=AutomationElement.FocusedElement;
+#endif
             if (GetForegroundWindow()!=foreground) return new ProbeResult { Error=Changed };
             return SelectedText(foreground,e);
         }
         static ProbeResult SelectedText(IntPtr foreground, AutomationElement e) {
             if (e==null) return new ProbeResult { Error=Missing };
-            if (e.Current.IsPassword) return new ProbeResult { Error="密码输入框不支持取词。" };
+            // Remember the nearest document while verifying window ownership.
+            AutomationElement document=null;
             var parent=e;
             bool verified=false;
             for (int i=0; parent!=null && i<48; ++i) {
+                if(parent.Current.IsPassword)return new ProbeResult { Error="密码输入框不支持取词。" };
+                if(document==null && parent.Current.ControlType==ControlType.Document)document=parent;
                 IntPtr hwnd=(IntPtr)parent.Current.NativeWindowHandle;
                 if (hwnd!=IntPtr.Zero) {
                     verified = hwnd==foreground || GetAncestor(hwnd,2)==foreground;
-                    break;
+                    if(!verified || hwnd==foreground || document!=null)break;
                 }
                 parent=TreeWalker.RawViewWalker.GetParent(parent);
             }
             if (!verified) return new ProbeResult { Error=Changed };
+            var selected=ReadPattern(e);
+            if(document!=null && document!=e && String.IsNullOrWhiteSpace(selected.Value))
+                return ReadPattern(document);
+            return selected;
+        }
+        static ProbeResult ReadPattern(AutomationElement e) {
             object raw;
             if (!e.TryGetCurrentPattern(TextPattern.Pattern,out raw)) return new ProbeResult();
             var pattern=(TextPattern)raw;

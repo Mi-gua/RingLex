@@ -1,6 +1,12 @@
 # 戒语 · 发布记录
 
-## [1.0](https://github.com/Mi-gua/RingLex/releases/tag/v1.0)　初版
+## [1.1](https://github.com/Miggua1024/RingLex/releases/tag/v1.1)
+
+- 改善 Alt 拖选取词，连续划词时优先显示最新选区。未读到文字时保留上一条结果。
+- 点击左下角的小房子或按 `Alt + Home` 返回主页。
+- 修复词卡标题遮挡英音按钮的问题。
+
+## [1.0](https://github.com/Miggua1024/RingLex/releases/tag/v1.0)　初版
 
 面向 Windows 11 x64 的便携英汉阅读工具。
 

@@ -15,9 +15,9 @@ using System.Windows.Forms;
 using System.Reflection;
 [assembly:AssemblyTitle("戒语 · RingLex")]
 [assembly:AssemblyProduct("RingLex")]
-[assembly:AssemblyVersion("1.0.0.0")]
-[assembly:AssemblyFileVersion("1.0.0.0")]
-[assembly:AssemblyInformationalVersion("1.0")]
+[assembly:AssemblyVersion("1.1.0.0")]
+[assembly:AssemblyFileVersion("1.1.0.0")]
+[assembly:AssemblyInformationalVersion("1.1")]
 namespace Ring {
  internal class Config {
   public string Provider="MyMemory",Key="",Region="",Endpoint="",Model="",Proxy="",AppId="";

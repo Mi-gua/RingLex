@@ -1,4 +1,4 @@
-# 戒语 · RingLex 1.0
+# 戒语 · RingLex 1.1
 
 RingLex 的自有程序代码和构建脚本遵循随附的 MIT 许可，版权归 Mi-gua 所有。
 
@@ -12,4 +12,4 @@ RingLex 的自有程序代码和构建脚本遵循随附的 MIT 许可，版权�
 
 本项目为独立阅读工具，与原著、电影及相关权利人无隶属或授权关系。第三方名称与服务归各自权利人所有。
 
-[美术制作记录](https://github.com/Mi-gua/RingLex/blob/main/docs/Artwork.md)
+[美术制作记录](https://github.com/Miggua1024/RingLex/blob/main/docs/Artwork.md)

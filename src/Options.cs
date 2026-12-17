@@ -45,7 +45,8 @@ namespace Ring {
    Toggle(pane,0,377,204,"有道发音 · 联网并缓存",edited.UseAudio,v=>edited.UseAudio=v);
    Toggle(pane,222,377,226,"合并 PDF 行内断行",edited.Merge,v=>edited.Merge=v);
    Pal.LineAt(pane,0,416,450);
-   var state=Pal.Label(pane,"密钥仅保存在本机，使用 Windows 加密",0,433,315,34,11.7f,Pal.Dim);
+   AddHomeButton(pane,0,436);
+   var state=Pal.Label(pane,"密钥仅保存在本机，使用 Windows 加密",36,433,282,34,11.7f,Pal.Dim);
    var picker=Pal.Button(pane,"",0,0,451,35,()=>{},1,13);picker.LeftAlign=true;
    Action refresh=()=>{
     options.SuspendLayout();

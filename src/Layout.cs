@@ -37,6 +37,12 @@ namespace Ring {
    sampleGroup=(sampleGroup+1)%samples.Length;
    for(int i=0;i<3;i++)sampleButtons[i].Text=samples[sampleGroup][i];
   }
+  void AddHomeButton(Control panel,int x,int y){
+   var button=Pal.Button(panel,"\uE80F",x,y,30,28,GoHome,4,15);
+   button.Font=Pal.F(15,false,"Segoe MDL2 Assets");
+   button.Name="HomeButton";button.AccessibleName="返回主页";
+   tips.SetToolTip(button,"返回主页  ·  Alt + Home");
+  }
   void BuildUI(){
    direction=Pal.Label(body,"英语    →    简体中文",23,1,235,30,13,Pal.Gold,true);
    var camera=Pal.Button(body,"框选截图",302,0,111,30,TakeShot,0,13);
@@ -67,13 +73,13 @@ namespace Ring {
    Pal.LineAt(home,4,101,452);
    guide=new KeyGuide{BackColor=Pal.Base};Pal.Place(home,guide,1,112,458,81);
    output=Pal.Panel(body,20,161,460,204,Pal.Base);
-   heading=Pal.Label(output,"",0,0,287,43,28,Pal.Light,false,"Segoe UI Semibold");
+   heading=Pal.Label(output,"",0,0,287,39,28,Pal.Light,false,"Segoe UI Semibold");
    subtitle=Pal.Label(output,"",288,3,171,35,12,Pal.Green);
    subtitle.TextAlign=ContentAlignment.MiddleRight;
    pronounce=Pal.Label(output,"",1,41,210,30,16,Pal.Gold,false,"Segoe UI");
-   playUK=Pal.Button(output,"英音",229,40,67,30,()=>Speak("uk",false),1);
-   playUS=Pal.Button(output,"美音",305,40,67,30,()=>Speak("us",false),1);
-   playSlow=Pal.Button(output,"慢速",381,40,76,30,()=>Speak("us",true),1);
+   playUK=Pal.Button(output,"英音",229,43,67,30,()=>Speak("uk",false),1);
+   playUS=Pal.Button(output,"美音",305,43,67,30,()=>Speak("us",false),1);
+   playSlow=Pal.Button(output,"慢速",381,43,76,30,()=>Speak("us",true),1);
    tips.SetToolTip(playSlow,"使用本机语音减速朗读");
    content=Pal.Input(output,"",4,83,440,76,16);content.ReadOnly=true;content.AccessibleName="译文与释义";
    content.DoubleClick+=(s,e)=>{var a=content.SelectedText.Trim();if(TextTools.Single(a))BeginInvoke((Action)(()=>Query(a)));};
@@ -85,7 +91,8 @@ namespace Ring {
    },4);
    bottom=Pal.Panel(body,0,368,W,38,Pal.Base);
    Pal.LineAt(bottom,20,4,460);
-   status=Pal.Label(bottom,"",21,7,368,27,12f,Pal.Dim);
+   AddHomeButton(bottom,17,7);
+   status=Pal.Label(bottom,"",54,7,335,27,12f,Pal.Dim);
    Pal.Button(bottom,"生词本  ›",394,7,87,27,ShowBook,4);
    RefreshHelp();ResetView();
   }
@@ -103,7 +110,7 @@ namespace Ring {
   void LayoutResultAtScale(bool isWord){
     heading.Font=isWord?Pal.F(27,false,"Segoe UI Semibold"):Pal.F(16,true);
     copy.Text=isWord?"复制释义":"复制译文";
-    playUS.SetBounds(Pal.D(isWord?305:0),Pal.D(isWord?40:166),Pal.D(isWord?67:92),Pal.D(isWord?30:32));
+    playUS.SetBounds(Pal.D(isWord?305:0),Pal.D(isWord?43:166),Pal.D(isWord?67:92),Pal.D(isWord?30:32));
     playUS.Style=isWord?1:0;
     var area=(Rectangle)content.Tag;area.Y=isWord?83:43;area.Height=isWord?76:116;
     content.Tag=area;content.Top=Pal.D(area.Y);content.Rail.Sync();
@@ -136,7 +143,8 @@ namespace Ring {
     var search=Pal.Input(Pal.Box(view,20,45,460,40,Pal.Card),"搜索英文、释义或翻译过的句子",5,4,430,25,14,false);
     var list=new ListBox{BorderStyle=BorderStyle.None,BackColor=Pal.Base,ForeColor=Pal.Light,IntegralHeight=false,ItemHeight=Pal.D(61),DrawMode=DrawMode.OwnerDrawFixed,Font=Pal.F(15)};
     Pal.Place(view,list,20,97,460,244);
-    var footer=Pal.Label(view,"",19,355,300,33,12,Pal.Dim);
+    AddHomeButton(view,17,356);
+    var footer=Pal.Label(view,"",54,355,265,33,12,Pal.Dim);
     var empty=Pal.Label(view,"点「☆ 收藏」，在这里重温词语和句子。",30,156,430,50,14,Pal.Dim);empty.TextAlign=ContentAlignment.MiddleCenter;
     var open=Pal.Button(view,"查看词条",373,353,104,34,()=>{
      var item=list.SelectedItem as Saved;if(item==null)return;Back();Edit(item.Q);Present(item.Q,item.Word,item.IPA,item.A,"本地收藏");submit.Focus();

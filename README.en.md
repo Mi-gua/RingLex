@@ -1,21 +1,21 @@
 <p align="center"><img src="docs/images/title.png" width="100%" alt="RingLex · 戒语"></p>
 
 <p align="center">
-  <a href="https://github.com/Mi-gua/RingLex/releases/tag/v1.0"><img alt="Release 1.0" src="https://img.shields.io/badge/release-1.0-dcb573?style=flat-square&amp;labelColor=232823"></a>
-  <a href="https://github.com/Mi-gua/RingLex/actions/workflows/build.yml"><img alt="Windows build" src="https://github.com/Mi-gua/RingLex/actions/workflows/build.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/Mi-gua/RingLex/releases/download/v1.0/RingLex-1.0-win64.zip"><img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows_11-x64-86b8a6?style=flat-square&amp;labelColor=232823"></a>
+  <a href="https://github.com/Miggua1024/RingLex/releases/tag/v1.1"><img alt="Release 1.1" src="https://img.shields.io/badge/release-1.1-dcb573?style=flat-square&amp;labelColor=232823"></a>
+  <a href="https://github.com/Miggua1024/RingLex/actions/workflows/build.yml"><img alt="Windows build" src="https://github.com/Miggua1024/RingLex/actions/workflows/build.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/Miggua1024/RingLex/releases/download/v1.1/RingLex-1.1-win64.zip"><img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows_11-x64-86b8a6?style=flat-square&amp;labelColor=232823"></a>
   <a href="LICENSE"><img alt="Code license MIT" src="https://img.shields.io/badge/license-MIT-dcb573?style=flat-square&amp;labelColor=232823"></a>
 </p>
 
 <h3 align="center">A pocket English–Chinese dictionary for Windows</h3>
 <p align="center">Look up a word, listen to it and return to the page. The window folds into a small gold ring.</p>
-<p align="center"><a href="https://github.com/Mi-gua/RingLex/releases/download/v1.0/RingLex-1.0-win64.zip"><b>Download for Windows x64 ↓</b></a>　·　<a href="README.md">简体中文</a>　·　<a href="https://github.com/Mi-gua/RingLex/issues">Issues</a></p>
+<p align="center"><a href="https://github.com/Miggua1024/RingLex/releases/download/v1.1/RingLex-1.1-win64.zip"><b>Download for Windows x64 ↓</b></a>　·　<a href="README.md">简体中文</a>　·　<a href="https://github.com/Miggua1024/RingLex/issues">Issues</a></p>
 
 <p align="center"><img src="docs/images/home.png" width="48%" alt="幽谷 · 划词与截图翻译">　<img src="docs/images/study.png" width="48%" alt="烛光书房 · 生词本"></p>
 
 ## Start reading
 
-Extract the entire [portable ZIP](https://github.com/Mi-gua/RingLex/releases/download/v1.0/RingLex-1.0-win64.zip) and launch **RingLex.exe**. Keep **words.bin** beside it. The interface is in Simplified Chinese. No key is needed for the default service.
+Extract the entire [portable ZIP](https://github.com/Miggua1024/RingLex/releases/download/v1.1/RingLex-1.1-win64.zip) and launch **RingLex.exe**. Keep **words.bin** beside it. The interface is in Simplified Chinese. No key is needed for the default service.
 
 | Shortcut | Action |
 | --- | --- |
@@ -24,6 +24,7 @@ Extract the entire [portable ZIP](https://github.com/Mi-gua/RingLex/releases/dow
 | Alt + E | Type or paste a paragraph. Press Enter to translate. |
 | Ctrl + D | Save a word or sentence to your local notebook. |
 | Ctrl + L | Edit the original text after OCR. |
+| Alt + Home | Clear the current query and return home. |
 
 Drag the floating ring by its rim. The center lets clicks reach the page underneath. The ring disappears during capture.
 

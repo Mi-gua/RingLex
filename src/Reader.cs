@@ -65,11 +65,17 @@ namespace Ring {
    base.OnHandleCreated(e);int corner=2;Native.DwmSetWindowAttribute(Handle,33,ref corner,4);
    int color=0x304056;Native.DwmSetWindowAttribute(Handle,34,ref color,4);
   }
+  void QueueSelection(IntPtr source){
+   if(IsDisposed||source==IntPtr.Zero||source==Handle)return;
+   BeginInvoke((Action)(()=>{
+    if(!exiting&&view==null&&!dialog&&Native.GetForegroundWindow()==source)CaptureText(source);
+   }));
+  }
   void SetupKeys(){
    for(int i=0;i<3;i++)Native.UnregisterHotKey(Handle,101+i);
    var taken=new List<string>();
    for(int i=0;i<3;i++)if(!Native.Add(Handle,i,opt.Keys[i]))taken.Add(opt.Keys[i]);
-   if(!Native.SetDrag(opt.Gesture,h=>{if(!IsDisposed&&h!=Handle)BeginInvoke((Action)(()=>{if(view==null&&!dialog)CaptureText(h);}));}))taken.Add("Alt 划词");
+   if(!Native.SetDrag(opt.Gesture,QueueSelection))taken.Add("Alt 划词");
    failed=taken.Count==0?"":"不可用 · "+String.Join("、",taken)+"，请在设置中更换";
    if(body!=null){RefreshHelp();if(failed!="")Message(failed);}
   }
@@ -141,6 +147,13 @@ namespace Ring {
     if(!Visible)Show();
     TopMost=true;Activate();Native.SetForegroundWindow(Handle);TopMost=pinned;
   }
+  void GoHome(){
+   transient=false;
+   Back();
+   ClearText();
+   content.Clear();
+   heading.Text=pronounce.Text=subtitle.Text="";
+  }
   void Manual(){
    if(dialog)return;
    EnsureUI();
@@ -161,7 +174,7 @@ namespace Ring {
    base.Dispose(disposing);
   }
   void Cancel(){
-   ++generation;
+   ++generation;Selection.CancelPending();
    if(run!=null){run.Cancel();run.Dispose();run=null;}
    voice.Stop();
    if(submit!=null&&!submit.IsDisposed)submit.Text="翻 译  ↵";
@@ -173,7 +186,14 @@ namespace Ring {
     if(id!=generation||dialog||view!=null)return;
     if(String.IsNullOrWhiteSpace(text))throw new InvalidOperationException("未取到选区，请框选截图或手动粘贴。");
     ShowHere(true); Query(text);
-   }catch(Exception e){if(id==generation&&Native.GetForegroundWindow()==target){ShowHere(true);ClearText();Message(e is InvalidOperationException?e.Message:"读取失败，请使用截图翻译");}}
+   }catch(Exception e){
+    if(id!=generation||exiting||dialog||view!=null||Native.GetForegroundWindow()!=target)return;
+    if(e is InvalidOperationException&&e.Message==Selection.Changed)return;
+    // A failed lookup must not steal focus or erase an earlier result.
+    string reason=e is InvalidOperationException?e.Message:"读取失败，请重新划词或使用截图翻译。";
+    if(Visible&&status!=null)Message(reason);
+    else if(tray!=null)tray.ShowBalloonTip(2300,"戒语 · 未能取词",reason,ToolTipIcon.Info);
+   }
   }
   async void TakeShot(){
    if(dialog||view!=null)return;
@@ -207,6 +227,7 @@ namespace Ring {
    base.OnKeyDown(e);
   }
   protected override bool ProcessCmdKey(ref Message m,Keys k){
+    if(k==(Keys.Alt|Keys.Home)){GoHome();return true;}
     if(k==Keys.Escape){if(view!=null)Back();else Dismiss();return true;}
     if(view==null){
      if(k==Keys.Enter&&input.Focused){Query(input.Text);return true;}

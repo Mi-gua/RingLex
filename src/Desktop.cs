@@ -10,7 +10,11 @@ namespace Ring {
   [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern int RegisterWindowMessage(string msg);
   public static readonly int Wake=RegisterWindowMessage("RingLex.Open.1");
   [DllImport("user32.dll")]public static extern bool PostMessage(IntPtr h,int msg,IntPtr w,IntPtr l);
+#if SELECTION_TEST
+  public static IntPtr GetForegroundWindow(){return Selection.TestSource;}
+#else
   [DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();
+#endif
   [DllImport("user32.dll")]static extern IntPtr MonitorFromPoint(Point p,uint flags);
   [DllImport("shcore.dll")]static extern int GetDpiForMonitor(IntPtr mon,int mode,out uint x,out uint y);
   [DllImport("dwmapi.dll")]public static extern int DwmFlush();
@@ -29,7 +33,11 @@ namespace Ring {
   [DllImport("user32.dll")]public static extern bool ReleaseCapture();
   [DllImport("user32.dll")]public static extern IntPtr SendMessage(IntPtr h,int msg,IntPtr w,IntPtr l);
   [DllImport("dwmapi.dll")]public static extern int DwmSetWindowAttribute(IntPtr h,int id,ref int val,int size);
+#if SELECTION_TEST
+  public static bool Down(Keys k){return k==Keys.Menu&&Selection.HoldingAlt;}
+#else
   public static bool Down(Keys k){return GetAsyncKeyState((int)k)<0;}
+#endif
   public static bool Add(IntPtr h,int i,string s){
    try {
     Keys key=(Keys)new KeysConverter().ConvertFromInvariantString(s);
@@ -43,6 +51,23 @@ namespace Ring {
   delegate IntPtr Hook(int code,IntPtr w,IntPtr l);
   static Hook mouse;
   static IntPtr hook;
+#if SELECTION_TEST
+  internal static void ReplayDrag(){
+   IntPtr mem=Marshal.AllocHGlobal(Marshal.SizeOf(typeof(Point)));
+   try{
+    Selection.HoldingAlt=true;
+    Marshal.StructureToPtr(new Point(12,10),mem,false);
+    mouse(0,(IntPtr)0x201,mem);
+    Marshal.StructureToPtr(new Point(140,10),mem,false);
+    mouse(0,(IntPtr)0x202,mem);
+   }finally{Marshal.FreeHGlobal(mem);}
+  }
+  static IntPtr WindowAtStart(Point p){return Selection.TestSource;}
+#else
+  [DllImport("user32.dll")]static extern IntPtr WindowFromPoint(Point p);
+  [DllImport("user32.dll")]static extern IntPtr GetAncestor(IntPtr w,uint flags);
+  static IntPtr WindowAtStart(Point p){return GetAncestor(WindowFromPoint(p),2);}
+#endif
   public static bool SetDrag(bool enable,Action<IntPtr> done){
     if(hook!=IntPtr.Zero)UnhookWindowsHookEx(hook);
     hook=IntPtr.Zero;
@@ -54,7 +79,9 @@ namespace Ring {
       if(m==0x201){
        target=IntPtr.Zero;
        if(Down(Keys.Menu)&&!Down(Keys.ControlKey)&&!Down(Keys.ShiftKey)){
-        p=(Point)Marshal.PtrToStructure(l,typeof(Point));target=GetForegroundWindow();
+        // A click can activate a previously background reader. Bind to
+        // the window under the drag start, then require it in front on release.
+        p=(Point)Marshal.PtrToStructure(l,typeof(Point));target=WindowAtStart(p);
        }
       } else if(m==0x202&&target!=IntPtr.Zero){
        IntPtr initial=target;target=IntPtr.Zero;
@@ -62,10 +89,18 @@ namespace Ring {
        if(Math.Abs(p.X-end.X)+Math.Abs(p.Y-end.Y)>5)done(initial);
       }
      }
+#if SELECTION_TEST
+     return IntPtr.Zero;
+#else
      return CallNextHookEx(hook,code,w,l);
+#endif
     };
+#if SELECTION_TEST
+    return true;
+#else
     hook=SetWindowsHookEx(14,mouse,GetModuleHandle(null),0);
     return hook!=IntPtr.Zero;
+#endif
   }
  }
  internal sealed class Snip:Form {

@@ -57,10 +57,31 @@ namespace Ring {
   void AssertOk(bool cond,string name){Console.WriteLine(name+" "+cond);if(!cond)throw new Exception(name);}
   public void ReviewRun(){
    if(Environment.GetCommandLineArgs().Contains("--hd")){Pal.Scale=2f;ClientSize=new Size(Pal.D(W),Pal.D(H));}
+   var scaled=Environment.GetCommandLineArgs().FirstOrDefault(arg=>arg.StartsWith("--layout="));
+   if(scaled!=null){Pal.Scale=Int32.Parse(scaled.Substring(9))/100f;ClientSize=new Size(Pal.D(W),Pal.D(H));}
    EnsureUI();
    ShowInTaskbar=false;Location=new Point(-30000,-30000);Opacity=0;
    Shown+=async delegate{
     try{
+     if(scaled!=null){
+      string suffix=scaled.Substring(9);
+      await Task.Delay(80);Query("hypothesis");
+      var house=bottom.Controls.OfType<Leaf>().Single(x=>x.AccessibleName=="返回主页");
+      for(int phase=0;phase<2;phase++){
+       if(phase==1)EditOriginal();
+       foreach(var b in new[]{playUK,playUS,playSlow}){
+        AssertOk(heading.Bottom<b.Top&&subtitle.Bottom<b.Top&&b.Bottom<content.Top&&b.Left>pronounce.Right,"clear bounds "+suffix+" "+b.Text);
+       }
+       AssertOk(house.Visible&&house.Right<status.Left&&house.Bottom<=bottom.Height,"home footer "+suffix);
+       VerifyButtons(this);Shot((phase==0?"card-":"expanded-")+suffix);
+      }
+      house.PerformClick();AssertOk(home.Visible&&!output.Visible&&input.TextLength==0,"home from word");
+      Present("Sample","","","测试译文","Test");house.PerformClick();
+      AssertOk(home.Visible&&!output.Visible&&content.TextLength==0,"home from translation");
+      ShowBook();Shot("book-"+suffix);Back();
+      Settings();Shot("settings-"+suffix);Back();
+      return;
+     }
      await Task.Delay(100);Shot("home");Console.WriteLine("Scale "+Pal.Scale);VerifyButtons(this);
      string shortText="The experiment measures accuracy across a range of conditions and sample sizes.";
      input.Text=shortText;Shot("two-lines");

@@ -1,4 +1,4 @@
-param([switch]$Check,[switch]$TrayTest,[switch]$LiveTest,[switch]$DefaultKeys,[switch]$ForegroundTest)
+param([switch]$Check,[switch]$SelectionTest,[switch]$TrayTest,[switch]$LiveTest,[switch]$DefaultKeys,[switch]$ForegroundTest)
 $ErrorActionPreference="Stop"
 Push-Location -LiteralPath $PSScriptRoot
 try {
@@ -10,6 +10,12 @@ try {
     $sources = 'Core.cs','Dictionary.cs','Layout.cs','Theme.cs','Inlay.cs','Pendant.cs','Options.cs','Reader.cs','Desktop.cs','Ocr.cs','Providers.cs','Selection.cs'
     & "$fx\csc.exe" @flags /target:winexe /out:RingLex.exe @sources
     if ($LASTEXITCODE -ne 0) { throw "Build failed." }
+    if ($SelectionTest) {
+      & "$fx\csc.exe" @flags /define:SELECTION_TEST /target:exe /out:SelectionTest.exe /main:Ring.SelectionTest @sources SelectionTest.cs
+      if ($LASTEXITCODE -ne 0) { throw "Selection test build failed." }
+      & .\SelectionTest.exe
+      if ($LASTEXITCODE -ne 0) { throw "Selection tests failed." }
+    }
     if ($LiveTest) {
       & "$fx\csc.exe" @flags /r:Microsoft.VisualBasic.dll /define:RINGTEST /target:exe /out:LiveTest.exe /main:Ring.LiveTest @sources LiveTest.cs
       if ($LASTEXITCODE -ne 0) { throw "Live test build failed." }

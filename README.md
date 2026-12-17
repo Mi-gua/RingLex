@@ -1,9 +1,9 @@
 <p align="center"><img src="docs/images/title.png" width="100%" alt="RingLex · 戒语"></p>
 
 <p align="center">
-  <a href="https://github.com/Mi-gua/RingLex/releases/tag/v1.0"><img alt="Release 1.0" src="https://img.shields.io/badge/release-1.0-dcb573?style=flat-square&amp;labelColor=232823"></a>
-  <a href="https://github.com/Mi-gua/RingLex/actions/workflows/build.yml"><img alt="Windows build" src="https://github.com/Mi-gua/RingLex/actions/workflows/build.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/Mi-gua/RingLex/releases/download/v1.0/RingLex-1.0-win64.zip"><img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows_11-x64-86b8a6?style=flat-square&amp;labelColor=232823"></a>
+  <a href="https://github.com/Miggua1024/RingLex/releases/tag/v1.1"><img alt="Release 1.1" src="https://img.shields.io/badge/release-1.1-dcb573?style=flat-square&amp;labelColor=232823"></a>
+  <a href="https://github.com/Miggua1024/RingLex/actions/workflows/build.yml"><img alt="Windows build" src="https://github.com/Miggua1024/RingLex/actions/workflows/build.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/Miggua1024/RingLex/releases/download/v1.1/RingLex-1.1-win64.zip"><img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows_11-x64-86b8a6?style=flat-square&amp;labelColor=232823"></a>
   <a href="LICENSE"><img alt="Code license MIT" src="https://img.shields.io/badge/license-MIT-dcb573?style=flat-square&amp;labelColor=232823"></a>
 </p>
 
@@ -11,9 +11,9 @@
 <p align="center">划过一个词，听见它的读音。读完这一页，词卡便收成一枚金戒。</p>
 
 <p align="center">
-  <a href="https://github.com/Mi-gua/RingLex/releases/download/v1.0/RingLex-1.0-win64.zip"><b>下载 Windows 便携版 ↓</b></a>　·　
+  <a href="https://github.com/Miggua1024/RingLex/releases/download/v1.1/RingLex-1.1-win64.zip"><b>下载 Windows 便携版 ↓</b></a>　·　
   <a href="docs/使用说明.md">使用手册</a>　·　
-  <a href="https://github.com/Mi-gua/RingLex/issues/new/choose">反馈问题</a>　·　
+  <a href="https://github.com/Miggua1024/RingLex/issues/new/choose">反馈问题</a>　·　
   <a href="README.en.md">English</a>
 </p>
 
@@ -23,7 +23,7 @@
 
 ## 初入幽谷
 
-[下载并解压便携包](https://github.com/Mi-gua/RingLex/releases/download/v1.0/RingLex-1.0-win64.zip)，双击 **RingLex.exe**。首次使用无需注册或填写密钥。请把词库 `words.bin` 留在程序旁边。
+[下载并解压便携包](https://github.com/Miggua1024/RingLex/releases/download/v1.1/RingLex-1.1-win64.zip)，双击 **RingLex.exe**。首次使用无需注册或填写密钥。请把词库 `words.bin` 留在程序旁边。
 
 | 阅读时 | 快捷键 | 试一试 |
 | :--- | :--- | :--- |
@@ -33,7 +33,7 @@
 
 <img align="right" width="82" src="docs/images/pendant.png" alt="可拖动的悬浮金戒">
 
-也可以按住 <kbd>Alt</kbd> 拖选。遇到想记住的词，按 <kbd>Ctrl</kbd> + <kbd>D</kbd> 收进生词本。
+也可以按住 <kbd>Alt</kbd> 拖选。遇到想记住的词，按 <kbd>Ctrl</kbd> + <kbd>D</kbd> 收进生词本。点击左下角的小房子或按 <kbd>Alt</kbd> + <kbd>Home</kbd> 返回主页。
 
 点窗口右上角的金戒收起，拖动戒身就能让它停在页边。**戒心可以点穿**，截图时金戒也会自动隐去。
 
@@ -69,18 +69,18 @@
 Windows 11 x64 · C# · WinForms · .NET Framework 4.8 · Windows OCR
 
 ```powershell
-git clone https://github.com/Mi-gua/RingLex.git
+git clone https://github.com/Miggua1024/RingLex.git
 cd RingLex
 .\package.ps1
 ```
 
 在 `dist` 中取得便携包与 SHA-256 校验文件。构建用系统编译器，无需下载 NuGet 包。只想启动开发版，可运行 `.\src\build.ps1`，再打开 `.\src\RingLex.exe`。
 
-[构建与测试](src/BuildNotes.md)　·　[参与开发](CONTRIBUTING.md)　·　[首发说明](CHANGELOG.md)　·　[校验下载](https://github.com/Mi-gua/RingLex/releases/tag/v1.0)
+[构建与测试](src/BuildNotes.md)　·　[参与开发](CONTRIBUTING.md)　·　[更新记录](CHANGELOG.md)　·　[校验下载](https://github.com/Miggua1024/RingLex/releases/tag/v1.1)
 
 <p align="center"><img width="246" src="docs/images/evenstar.svg" alt=""></p>
 
 <p align="center">
-  <b>RingLex · 戒语 1.0</b><br>
+  <b>RingLex · 戒语 1.1</b><br>
   <sub>代码采用 <a href="LICENSE">MIT</a> 许可　✦　词典源自 <a href="src/Dictionary-License.txt">ECDICT</a>　✦　<a href="NOTICE.md">美术与署名</a></sub>
 </p>

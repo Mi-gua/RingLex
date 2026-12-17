@@ -232,7 +232,7 @@ namespace Ring {
                 !(uri.Scheme == "https" || (body != null && uri.Scheme == "http" && uri.IsLoopback)))
                 throw new InvalidOperationException("仅支持 HTTPS 地址，本机模型可使用 http://localhost。");
             var req = (HttpWebRequest)WebRequest.Create(uri);
-            req.UserAgent = "RingTranslate/1.0";
+            req.UserAgent = "RingTranslate/1.1";
             req.AllowAutoRedirect = false; // No cross-host credential forwarding.
             req.AutomaticDecompression = DecompressionMethods.Deflate | DecompressionMethods.GZip;
             req.Timeout = timeout;
